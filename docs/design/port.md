@@ -24,7 +24,7 @@ They exercise the clock, list append and store as part of the first slice.
 | Fan-in and activity | Both branches settle before the join runs. Two bindings to one output can have different activity. An independent wake sees a passive input's current publication. [Graph cycles][cycles] · [Input activity][activity] |
 | Nullable scalars and teardown | Published null has a timestamp. Clearing wakes an active input once. Starting the same graph twice gives fresh state. A stop failure escapes even after earlier ticks. [Transitions][transitions] · [Lifecycle][life] · [Failure cases][failure] |
 | Structural values and dynamic graphs | Exercise per-child validity and retained deltas. Then update, remove and reinsert a dictionary key while another key survives. Observe child starts, stops and surviving state in the compiler's keyed-loop fixture. Check designation changes separately. [Collections][collection] · [Dictionary][dict] · [Keyed loop][keyed] · [References][refs] |
-| Timers and windows | Distinguish a scheduler wake coincident with input from an alarm on that same tick. Probe window readiness before reading. Core's window cases cover count windows. A duration-window idle interval needs its own HGL case. [Wakes][wake] · [Windows][window] |
+| Timers and windows | Distinguish a scheduler wake coincident with input from an alarm on that same tick. Probe window readiness before reading. Core's agreed window cases cover count and duration windows, including retention at the duration boundary, idle expiry, coalesced arrival/exit ticks, missing deltas, falling readiness, empty-window validity and recording/replay. [Wakes][wake] · [Windows][window] |
 
 Run agreed cases with the spec and core revisions recorded. Report passes,
 failures and cases not run. Keep proposed cases labelled. Differential
@@ -61,4 +61,4 @@ is visible. These are planned measurements.
 [keyed]: https://github.com/hhenson/hgl-compiler/blob/ce056c917666f2d7f5049e13672b6c6fcdff495b/crates/hgl_hgraph/tests/fixtures/demo.graph_for.hgl
 [refs]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/reference_ticks.hgl
 [wake]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/scheduled_wakes.hgl
-[window]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/window_ticks.hgl
+[window]: https://github.com/hhenson/hgl_core/blob/e80aeff785d98121fe26ced988f9bf73bad726cf/tests/conformance/runtime/window_ticks.hgl
