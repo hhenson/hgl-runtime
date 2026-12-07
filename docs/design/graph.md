@@ -8,7 +8,7 @@ every instance it creates.
 flowchart TD
     W[Generated composition] -->|typed nodes and routes| P[Ranked graph plan]
     P --> I[Graph instance]
-    T[Run clock and timers] --> E[Evaluator]
+    T[Run clock, timers and window expiries] --> E[Evaluator]
     I -->|ready nodes| E
     E -->|call| H[Generated node hook]
     H -->|write output and wake consumers| I
@@ -35,7 +35,7 @@ A read through an index known only during evaluation checks validity then.
 | Lifetime | Proposed representation |
 | --- | --- |
 | Finished plan | Immutable arrays of node descriptions in rank order, input routes and subscriber ranges. Node descriptions select the concrete hook and storage layout at construction. |
-| Run | Clock, deadline queue, typed store and root instance. Seed the store before composition so graph construction and node hooks see the same entries. |
+| Run | Clock, deadline queue, typed store and root instance. The deadline queue includes a separate expiry for every value held by a duration window. Seed the store before composition so graph construction and node hooks see the same entries. |
 | Graph instance | One wake flag per node, input bindings, output slots, node state and cache. Instances of the same child template share its plan. Each has its own storage. |
 | Hook call | Short-lived views into that instance. The evaluator holds exclusive access while the hook runs. Retaining a payload in state, the store or a recording gives it independent value semantics. |
 
@@ -46,8 +46,11 @@ inputs. Rust releases the storage after semantic teardown.
 ## One cycle
 
 1. Take the next due instant inside the run bounds. Simulation jumps there.
-   Real time waits until it is due. Mark due sources and timers. Keep a
-   delivered scheduler wake visible throughout the hook, including after a reset.
+   Real time waits until it is due. Mark due sources and timers, and process
+   due duration-window exits. For each exit, remove its value, mark the window
+   modified and mark its active consumers ready before the rank walk, whether
+   or not a value arrives. Keep a delivered scheduler wake visible throughout
+   the hook, including after a reset.
 2. Walk the node array in rank order. An active input change marks its
    consumer ready. Two inputs marking the same node set the same flag.
    Activity controls wakes. The hook can still inspect a passive input.
@@ -75,13 +78,13 @@ A switch owns its active child. A keyed loop owns one child per current
 member. Rank the host after its captured producers and before its consumers.
 Run due child work at the parent's logical time before forwarding its result.
 Updating a member keeps its state. Removing it stops the child,
-detaches routes, cancels its wakes and releases its slots. Reinsertion
-starts a fresh child. Producers captured from the parent keep their lifetime.
+detaches routes, cancels its wakes and window expiries and releases its slots.
+Reinsertion starts a fresh child. Producers captured from the parent keep their lifetime.
 [Control flow, CTRL-2 and CTRL-7][control]
 
 [native]: https://github.com/hhenson/hgl_spec/blob/a3716ccadbb8b0601bc5b1d35f41eac57b9c6778/spec/language/native-boundaries.md
 [time]: https://github.com/hhenson/hgl_spec/blob/a3716ccadbb8b0601bc5b1d35f41eac57b9c6778/spec/language/temporal-model.md
 [control]: https://github.com/hhenson/hgl_spec/blob/a3716ccadbb8b0601bc5b1d35f41eac57b9c6778/spec/language/control-flow-and-sources.md
-[run]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/spec/execution.md
+[run]: https://github.com/hhenson/hgl_core/blob/e80aeff785d98121fe26ced988f9bf73bad726cf/spec/execution.md
 [diamond]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/graph_cycles.hgl
 [capture]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/captured_failures.hgl
