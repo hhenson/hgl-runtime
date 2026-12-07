@@ -46,10 +46,11 @@ inputs. Rust releases the storage after semantic teardown.
 ## One cycle
 
 1. Take the next due instant inside the run bounds. Simulation jumps there.
-   Real time waits until it is due. Mark due sources, timers and duration-window
-   exits. A due exit removes its value and marks the window modified even when
-   nothing arrives. Keep a delivered scheduler wake visible throughout the hook,
-   including after a reset.
+   Real time waits until it is due. Mark due sources and timers, and process
+   due duration-window exits. For each exit, remove its value, mark the window
+   modified and mark its active consumers ready before the rank walk, whether
+   or not a value arrives. Keep a delivered scheduler wake visible throughout
+   the hook, including after a reset.
 2. Walk the node array in rank order. An active input change marks its
    consumer ready. Two inputs marking the same node set the same flag.
    Activity controls wakes. The hook can still inspect a passive input.

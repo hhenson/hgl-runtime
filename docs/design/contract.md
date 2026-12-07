@@ -14,7 +14,7 @@ rules and cases separately, never as agreed passes.
 | Subscriptions and capabilities | Active/passive bindings, handler selection, scheduler and alarm wakes, clock, logger, global store and run configuration. | [TIME-3, TIME-8–9 and TIME-11–12][time] · [CAP-1–8][cap] |
 | Nodes and sources | Node, graph and source execution, lifecycle phases, handler order and admission, yields and dynamic composition. | [Functions and phases][functions] · [Control flow and sources][control] |
 | Native provider | Bind every declaration in the pinned core HGL by resolved identity and concrete type. Inventory each declaration with its rule IDs and runtime or rejection cases. | [Native boundaries][native] · [Core HGL][core-hgl] |
-| Failures | Payload admission, result/nullable failure forms, capture boundaries, cleanup and failed-run output. | [ERR-14–15][errors] · [CRUN-6][run] · [CEVAL-6][eval] |
+| Failures | Error provenance and raising, nullable reads, payload admission, result/nullable failure forms, capture boundaries, cleanup and failed-run output. | [ERR-4–5, ERR-7–8, ERR-12 and ERR-14–15][errors] · [CRUN-6][run] · [CEVAL-6][eval] |
 | Test harness | Compile core's ordinary HGL `replay` and `record`; retain independent delta cells; keep conformance packs and the real-time tier separate. | [CONF-1–4 and CEVAL-1–6][eval] · [TST-16][tests] |
 
 ## Constraints on the design

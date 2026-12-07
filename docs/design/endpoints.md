@@ -61,7 +61,7 @@ the store at stop must preserve what the recorder saw at publication.
 | Set | Retain members and the added/removed delta. Membership changes can start or stop a child graph. |
 | Reference | Retain the designated endpoint's identity. Repeating a designation is silent. A follower also observes publications of the selected target. |
 | Atomic value, signal input | An atomic payload publishes whole. A signal input observes a connection's ticks without reading its payload. |
-| Window | Keep arrivals in time order. A count window evicts only at an arrival; a duration window also evicts at each value's expiry. Expose the value that left through `removed_value`. |
+| Window | Keep arrivals in time order. A count window evicts only at an arrival; a duration window evicts by deadline, whether or not a value arrives. Expose the value that left through `removed_value`. |
 
 ### Duration-window expiry
 
@@ -83,10 +83,14 @@ when an exit shortens the held arrival span below the minimum. Core's agreed
 cases cover the retained boundary, idle exits, coalesced arrival/exit ticks,
 missing deltas, readiness and recording/replay. [Window cases][window]
 
-On an already valid growing list, publishing the whole empty list ticks.
-Applying an empty list delta leaves it quiet. On an invalid growing list
-that same delta establishes a valid empty list and ticks. Preserve the
-kind of write across the compiler handoff. [TIME-7][time] · [END-3][end]
+An empty delta is silent on an already valid growing list. Publishing `[]`
+truncates it and ticks unless the list is already valid and empty, where the
+whole publication is silent. An empty delta establishes a valid empty list
+and ticks only for a never-published or wholly invalidated list. If a list still has positions but no valid children, an empty delta
+keeps its size, leaves it invalid and does not tick. Publishing `[]` or
+writing `size_modified: 0` explicitly truncates that list and ticks. Preserve
+the kind of write across the compiler handoff. [TIME-7][time] ·
+[END-3 and END-5][end]
 
 Within a graph instance, identify a dynamic child slot by index and generation.
 Removing it retires that generation. A later child at the same index
@@ -100,5 +104,5 @@ a binding that must follow membership changes, and resolve it on rebind.
 [writes]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/scalar_transitions.hgl
 [activity]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/input_activity.hgl
 [eval]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/spec/testing-and-eval.md
-[time]: https://github.com/hhenson/hgl_spec/blob/a3716ccadbb8b0601bc5b1d35f41eac57b9c6778/spec/language/temporal-model.md
+[time]: https://github.com/hhenson/hgl_spec/blob/f94b2a0e044982f41a8c9abe850d30e9ae4825cf/spec/language/temporal-model.md
 [type]: https://github.com/hhenson/hgl_spec/blob/f94b2a0e044982f41a8c9abe850d30e9ae4825cf/spec/language/types-and-values.md
