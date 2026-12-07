@@ -15,6 +15,7 @@ contract and the shared conformance cases.
 | [Graph and evaluation](docs/design/graph.md) | What the compiler hands over, who owns a run, and how a diamond settles |
 | [Endpoint storage](docs/design/endpoints.md) | What a producer owns, what an input sees, and how a child expires |
 | [Port sequence](docs/design/port.md) | The first vertical slice, its HGL witnesses, and the costs to measure |
+| [Contract checklist](docs/design/contract.md) | Runtime requirements, conformance evidence, and recording limits |
 
 These are implementation proposals. The repository is at the design stage.
 The proposed first Rust library has three parts. The planner finishes typed

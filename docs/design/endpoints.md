@@ -61,7 +61,27 @@ the store at stop must preserve what the recorder saw at publication.
 | Set | Retain members and the added/removed delta. Membership changes can start or stop a child graph. |
 | Reference | Retain the designated endpoint's identity. Repeating a designation is silent. A follower also observes publications of the selected target. |
 | Atomic value, signal input | An atomic payload publishes whole. A signal input observes a connection's ticks without reading its payload. |
-| Window | Keep arrivals in time order. For a duration window, evict on arrival while age exceeds the maximum. A value at the boundary stays. Eviction alone produces no publication. |
+| Window | Keep arrivals in time order. A count window evicts only at an arrival; a duration window also evicts at each value's expiry. Expose the value that left through `removed_value`. |
+
+### Duration-window expiry
+
+For an arrival at `t` in a window with maximum `Max`, retain the value through
+`t + Max` and schedule its exit at `t + Max + smallest_step`. Keep a separate
+deadline for every held value. The exit occurs whether or not anything arrives
+then; cancel all of a window's outstanding deadlines when its slot is retired.
+[TYPE-11][type] · [END-9][end] · [CRUN-3][run]
+
+An exit marks the window modified and wakes active readers as a publication
+does. Each value leaves in its own cycle. An exit and an arrival in one cycle
+form one tick, with the arrival as its delta and the departing value available
+from `removed_value`. An exit-only tick has no delta: a `result` read gives
+`value.unset_read`, and a nullable delta read gives null. An exit without an
+arrival sets `last_modified` to the exit's time.
+
+A window emptied by exits stays valid but is not all valid. Readiness may fall
+when an exit shortens the held arrival span below the minimum. Core's agreed
+cases cover the retained boundary, idle exits, coalesced arrival/exit ticks,
+missing deltas, readiness and recording/replay. [Window cases][window]
 
 On an already valid growing list, publishing the whole empty list ticks.
 Applying an empty list delta leaves it quiet. On an invalid growing list
@@ -74,8 +94,11 @@ cannot be reached through the old handle. Keep the logical key or index in
 a binding that must follow membership changes, and resolve it on rebind.
 [Temporal model, TIME-10][time] · [Core endpoints, END-7–10][end]
 
-[end]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/spec/temporal-endpoints.md
+[end]: https://github.com/hhenson/hgl_core/blob/e80aeff785d98121fe26ced988f9bf73bad726cf/spec/temporal-endpoints.md
+[run]: https://github.com/hhenson/hgl_core/blob/e80aeff785d98121fe26ced988f9bf73bad726cf/spec/execution.md
+[window]: https://github.com/hhenson/hgl_core/blob/e80aeff785d98121fe26ced988f9bf73bad726cf/tests/conformance/runtime/window_ticks.hgl
 [writes]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/scalar_transitions.hgl
 [activity]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/tests/conformance/input_activity.hgl
 [eval]: https://github.com/hhenson/hgl_core/blob/40c3e6ff8391c4cfd2821e9fc5f2cffc3450ab68/spec/testing-and-eval.md
 [time]: https://github.com/hhenson/hgl_spec/blob/a3716ccadbb8b0601bc5b1d35f41eac57b9c6778/spec/language/temporal-model.md
+[type]: https://github.com/hhenson/hgl_spec/blob/f94b2a0e044982f41a8c9abe850d30e9ae4825cf/spec/language/types-and-values.md
